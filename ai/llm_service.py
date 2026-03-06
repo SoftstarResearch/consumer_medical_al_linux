@@ -104,7 +104,7 @@ def _get_chroma_collection():
         )
         return _collection
     except Exception as e:
-        logger.warning(f"Chroma/RAG not available: {e}")
+        logger.debug(f"Chroma/RAG not available (optional feature): {e}")
         return None
 
 

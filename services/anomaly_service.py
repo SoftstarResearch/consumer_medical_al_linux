@@ -16,6 +16,7 @@ from sklearn.ensemble import IsolationForest
 from sqlalchemy.orm import Session
 
 from ..core.database import LineItem, PriceReference, AnomalyType
+from .cpt_service import get_medicare_rate, get_cpt_db
 
 logger = logging.getLogger(__name__)
 

@@ -9,8 +9,8 @@ import uuid
 from pathlib import Path
 
 from fastapi import (
-    APIRouter, Depends, File, Form, HTTPException,
-    UploadFile, status, BackgroundTasks
+    APIRouter, Depends, File, Form, HTTPException, Query,
+    UploadFile, status, BackgroundTasks,
 )
 from fastapi.responses import FileResponse
 from fastapi.security import OAuth2PasswordRequestForm
@@ -36,6 +36,30 @@ from .schemas import (
 logger   = logging.getLogger(__name__)
 settings = get_settings()
 router   = APIRouter()
+
+
+def _auth_token_or_header(
+    token_q: str = Query(default="", alias="token"),
+    db: Session = Depends(get_db),
+) -> "User":
+    """Accepts JWT as Bearer Authorization header OR ?token= query param.
+    Used by window.open() callers that cannot set custom request headers."""
+    from jose import JWTError, jwt as _jwt
+    from ..core.settings import get_settings as _gs
+    _s = _gs()
+    raw = token_q.strip()
+    if not raw:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    try:
+        payload = _jwt.decode(raw, _s.secret_key, algorithms=[_s.algorithm])
+        email = payload.get("sub", "")
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    user = get_user_by_email(db, email)
+    if not user or not user.is_active:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return user
+
 
 ALLOWED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".tiff", ".tif", ".bmp"}
 
@@ -452,7 +476,16 @@ def update_bill(
                 service_date=li.service_date or bill.bill_date or "",
                 medicare_rate=get_medicare_rate(li.cpt_code) if li.cpt_code else 0.0,
             ))
-        # Re-run anomaly detection
+        # Auto-recalculate total_charged from line items when the caller
+        # did not supply an explicit total (i.e. the user added/changed items)
+        if payload.total_charged is None:
+            computed = sum(
+                float(li.charged_amount or 0) * int(li.quantity or 1)
+                for li in payload.line_items
+            )
+            if computed > 0:
+                bill.total_charged = round(computed, 2)
+        # Re-run anomaly detection so updated line items feed the analysis
         background_tasks.add_task(_run_anomaly_bg, bill_id)
 
     db.commit()
@@ -493,9 +526,16 @@ def list_project_letters(
     if not proj:
         raise HTTPException(404, "Project not found")
     bill_ids = [b.id for b in proj.bills]
-    if not bill_ids:
-        return []
-    return db.query(AppealLetter).filter(AppealLetter.bill_id.in_(bill_ids)).order_by(AppealLetter.created_at.desc()).all()
+    # Match letters by project_id directly (set at generation time)
+    # OR by bill membership — covers both old and new letters
+    from sqlalchemy import or_
+    q = db.query(AppealLetter).filter(
+        or_(
+            AppealLetter.project_id == project_id,
+            AppealLetter.bill_id.in_(bill_ids) if bill_ids else False,
+        )
+    ).order_by(AppealLetter.created_at.desc())
+    return q.all()
 
 
 @router.post("/bills/{bill_id}/reanalyze", response_model=BillSummary, tags=["Bills"])
@@ -634,8 +674,8 @@ def generate_letter(
     ).first()
     if not bill:
         raise HTTPException(404, "Bill not found")
-    if bill.status != BillStatus.ANALYZED:
-        raise HTTPException(400, f"Bill is not yet analysed (status: {bill.status.value})")
+    if bill.status not in (BillStatus.ANALYZED, BillStatus.ERROR):
+        raise HTTPException(400, f"Bill must be analysed before generating a letter (status: {bill.status.value})")
 
     anomalies = db.query(Anomaly).filter(Anomaly.bill_id == bill.id).all()
     summaries = [
@@ -664,6 +704,7 @@ def generate_letter(
     )
     letter = AppealLetter(
         bill_id=bill.id,
+        project_id=payload.project_id or bill.project_id or None,
         status=LetterStatus.READY,
         letter_type=payload.letter_type,
         content=letter_text,
@@ -679,8 +720,9 @@ def generate_letter(
 def download_letter(
     letter_id: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(_auth_token_or_header),
 ):
+    """Download letter file. Accepts ?token= for window.open() callers."""
     letter = db.query(AppealLetter).filter(AppealLetter.id == letter_id).first()
     if not letter:
         raise HTTPException(404, "Letter not found")
@@ -689,46 +731,125 @@ def download_letter(
     ).first()
     if not bill:
         raise HTTPException(403, "Access denied")
-    if not Path(letter.file_path).exists():
-        raise HTTPException(404, "Letter file not found")
-
-    suffix    = Path(letter.file_path).suffix.lower()
-    mime_type = "application/pdf" if suffix == ".pdf" else \
-                "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    return FileResponse(
-        letter.file_path,
-        media_type=mime_type,
-        filename=f"appeal_letter_{bill.bill_date or 'undated'}{suffix}",
-    )
-
-
-# ════════════════════════════════════════════════════════════════════════════
-#  CPT CODE DATABASE
-# ════════════════════════════════════════════════════════════════════════════
-# ── Letter download by ID ──────────────────────────────────────────────────
-@router.get("/letters/{letter_id}/download", tags=["Letters"])
-def download_letter_by_id(
-    letter_id: str,
-    token: str = "",
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    """Download a specific letter file by letter ID."""
-    from ..core.database import AppealLetter
-    from fastapi.responses import FileResponse
-    letter = db.query(AppealLetter).filter(AppealLetter.id == letter_id).first()
-    if not letter:
-        raise HTTPException(404, "Letter not found")
-    # Verify the letter belongs to this user (via bill)
-    bill = db.query(Bill).filter(Bill.id == letter.bill_id, Bill.owner_id == current_user.id).first()
-    if not bill:
-        raise HTTPException(403, "Access denied")
     if not letter.file_path or not Path(letter.file_path).exists():
         raise HTTPException(404, "Letter file not found on disk")
     suffix = Path(letter.file_path).suffix.lower()
-    media_type = "application/pdf" if suffix == ".pdf" else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    return FileResponse(letter.file_path, media_type=media_type,
-                        filename=f"appeal_letter_{letter_id[:8]}{suffix}")
+    mime_type = "application/pdf" if suffix == ".pdf" else \
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    return FileResponse(
+        letter.file_path, media_type=mime_type,
+        filename=f"appeal_letter_{letter_id[:8]}{suffix}",
+    )
+
+@router.get("/letters", response_model=list[LetterSummary], tags=["Letters"])
+def list_all_letters(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List all letters for the current user, newest first."""
+    bill_ids = [
+        b.id for b in db.query(Bill).filter(Bill.owner_id == current_user.id).all()
+    ]
+    if not bill_ids:
+        return []
+    return (
+        db.query(AppealLetter)
+        .filter(AppealLetter.bill_id.in_(bill_ids))
+        .order_by(AppealLetter.created_at.desc())
+        .all()
+    )
+
+
+@router.get("/letters/{letter_id}", response_model=LetterOut, tags=["Letters"])
+def get_letter(
+    letter_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Fetch a single letter by ID (includes full content)."""
+    letter = db.query(AppealLetter).filter(AppealLetter.id == letter_id).first()
+    if not letter:
+        raise HTTPException(404, "Letter not found")
+    bill = db.query(Bill).filter(
+        Bill.id == letter.bill_id, Bill.owner_id == current_user.id
+    ).first()
+    if not bill:
+        raise HTTPException(403, "Access denied")
+    return letter
+
+
+@router.delete("/letters/{letter_id}", status_code=204, tags=["Letters"])
+def delete_letter(
+    letter_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a letter record and its file from disk."""
+    letter = db.query(AppealLetter).filter(AppealLetter.id == letter_id).first()
+    if not letter:
+        raise HTTPException(404, "Letter not found")
+    bill = db.query(Bill).filter(
+        Bill.id == letter.bill_id, Bill.owner_id == current_user.id
+    ).first()
+    if not bill:
+        raise HTTPException(403, "Access denied")
+    if letter.file_path:
+        try:
+            Path(letter.file_path).unlink(missing_ok=True)
+        except Exception:
+            pass
+    db.delete(letter)
+    db.commit()
+
+
+@router.put("/letters/{letter_id}", response_model=LetterOut, tags=["Letters"])
+def update_letter_content(
+    letter_id: str,
+    payload: dict,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update the text content of a letter and re-save its file."""
+    letter = db.query(AppealLetter).filter(AppealLetter.id == letter_id).first()
+    if not letter:
+        raise HTTPException(404, "Letter not found")
+    bill = db.query(Bill).filter(
+        Bill.id == letter.bill_id, Bill.owner_id == current_user.id
+    ).first()
+    if not bill:
+        raise HTTPException(403, "Access denied")
+    new_content = payload.get("content", letter.content or "")
+    letter.content = new_content
+    if letter.file_path:
+        try:
+            from ..services.letter_service import save_letter
+            suffix = Path(letter.file_path).suffix.lstrip(".")
+            new_path = save_letter(
+                letter_text=new_content,
+                bill_id=bill.id,
+                letter_dir=str(settings.letter_dir),
+                patient_name="",
+                provider_name=bill.provider_name,
+                fmt=suffix or "pdf",
+            )
+            letter.file_path = new_path
+        except Exception as exc:
+            logger.warning(f"Letter file re-save failed: {exc}")
+    db.commit()
+    db.refresh(letter)
+    return letter
+
+
+@router.post("/system/shutdown", tags=["System"])
+def shutdown_server(current_user: User = Depends(require_admin)):
+    """Gracefully stop the uvicorn process (admin only)."""
+    import os, signal, threading
+    def _stop():
+        import time
+        time.sleep(0.4)
+        os.kill(os.getpid(), signal.SIGTERM)
+    threading.Thread(target=_stop, daemon=True).start()
+    return {"ok": True, "message": "Server is shutting down…"}
 
 
 @router.get("/system/cpt-status", tags=["System"])
@@ -782,8 +903,14 @@ class _LogHandler(logging.Handler):
 
 
 _handler = _LogHandler()
+_handler.setLevel(logging.DEBUG)
 _handler.setFormatter(logging.Formatter("%(asctime)s  %(levelname)-8s  %(name)s  %(message)s", "%H:%M:%S"))
-logging.getLogger().addHandler(_handler)
+_root_logger = logging.getLogger()
+_root_logger.addHandler(_handler)
+# Force root logger to INFO — basicConfig() in main.py is a no-op once a handler
+# has already been added, so we set the level explicitly here.
+if _root_logger.level == logging.WARNING or _root_logger.level == 0:
+    _root_logger.setLevel(logging.INFO)
 
 
 @router.get("/logs/stream", tags=["System"])

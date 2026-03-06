@@ -145,12 +145,32 @@ def _save_ocr_results(bill_id: str, raw_text: str, extracted: dict) -> None:
         bill.total_covered  = extracted.get("total_covered", 0.0)
         bill.patient_owed   = extracted.get("patient_owed", 0.0)
 
+        # Lazy-load CPT DB once for medicare rate lookups
+        try:
+            from ..services.cpt_service import get_medicare_rate, get_cpt_db
+            cpt_db = get_cpt_db()
+        except Exception:
+            get_medicare_rate = lambda code: 0.0
+            cpt_db = {}
+
+        bill_date = extracted.get("bill_date", "")
         for raw_item in extracted.get("line_items", []):
+            cpt = raw_item.get("cpt_code", "") or ""
+            # Fill description from CPT DB if OCR didn't capture one
+            desc = raw_item.get("description", "") or cpt_db.get(cpt, {}).get("description", "")
+            # Look up Medicare reference rate
+            try:
+                med_rate = get_medicare_rate(cpt) if cpt else 0.0
+            except Exception:
+                med_rate = 0.0
             db.add(LineItem(
                 bill_id=bill_id,
-                cpt_code=raw_item.get("cpt_code", ""),
-                description=raw_item.get("description", ""),
-                charged_amount=raw_item.get("charged_amount", 0.0),
+                cpt_code=cpt,
+                description=desc[:200],
+                charged_amount=float(raw_item.get("charged_amount", 0.0) or 0.0),
+                quantity=int(raw_item.get("quantity", 1) or 1),
+                service_date=raw_item.get("service_date", "") or bill_date,
+                medicare_rate=med_rate,
             ))
 
         db.commit()

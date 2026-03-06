@@ -86,14 +86,23 @@ def _run_tesseract(image_path: str) -> str:
     try:
         result = subprocess.run(
             cmd,
-            capture_output=True,
-            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             timeout=120,
             env={**os.environ, "OMP_THREAD_LIMIT": "4"},
         )
+        # Decode bytes manually — avoids NoneType on Windows when text=True
+        # fails due to console code-page issues
+        stdout_bytes = result.stdout or b""
+        stderr_bytes = result.stderr or b""
+        try:
+            text = stdout_bytes.decode("utf-8", errors="replace")
+        except Exception:
+            text = stdout_bytes.decode("latin-1", errors="replace")
+        text = text.strip()
         if result.returncode != 0:
-            logger.error(f"OCR: tesseract exit {result.returncode}: {result.stderr[:200]}")
-        text = result.stdout.strip()
+            stderr_str = stderr_bytes.decode("utf-8", errors="replace")[:300]
+            logger.error(f"OCR: tesseract exit {result.returncode}: {stderr_str}")
         logger.info(f"OCR: tesseract returned {len(text)} chars")
         return text
     except subprocess.TimeoutExpired:
@@ -136,7 +145,15 @@ def extract_text_from_image(image_bytes: bytes) -> str:
         processed = _preprocess(img)
 
         # Write to /tmp with explicit path — never rely on pytesseract's temp handling
+        # Use a simple temp path; uuid.hex gives a short name with no spaces
         tmp_path = os.path.join(tempfile.gettempdir(), f"cmai_{uuid.uuid4().hex}.png")
+        # On Windows, gettempdir can return a long path — shorten if needed
+        if sys.platform == "win32" and " " in tmp_path:
+            import ctypes
+            buf = ctypes.create_unicode_buffer(260)
+            ctypes.windll.kernel32.GetShortPathNameW(tmp_path, buf, 260)
+            if buf.value:
+                tmp_path = buf.value
         processed.save(tmp_path, format="PNG")
         logger.info(f"OCR: wrote temp file {tmp_path} ({os.path.getsize(tmp_path)} bytes)")
 
@@ -318,7 +335,8 @@ def _normalise(data: dict) -> dict:
     items = [{"cpt_code": _s(li.get("cpt_code","")),
               "description": _s(li.get("description","")),
               "charged_amount": _f(li.get("charged_amount", li.get("amount",0))),
-              "quantity": int(li.get("quantity",1) or 1)}
+              "quantity": int(li.get("quantity",1) or 1),
+              "service_date": _s(li.get("service_date",""))}
              for li in (data.get("line_items") or [])]
     return {
         "provider_name": _s(data.get("provider_name","")),
@@ -361,10 +379,12 @@ def process_bill_file(file_path: str) -> tuple[str, dict]:
 
     structured["raw_text_length"] = len(raw_text)
     structured = _normalise(structured)
+    item_summary = [(i.get("cpt_code","?"), i.get("charged_amount",0))
+                    for i in structured["line_items"][:5]]
     logger.info(
         f"OCR COMPLETE: provider='{structured['provider_name']}' "
         f"date='{structured['bill_date']}' charged=${structured['total_charged']:.2f} "
         f"owed=${structured['patient_owed']:.2f} cpt={structured['cpt_codes'][:3]} "
-        f"items={len(structured['line_items'])}"
+        f"items={len(structured['line_items'])} sample={item_summary}"
     )
     return raw_text, structured

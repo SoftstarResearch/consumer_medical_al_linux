@@ -165,17 +165,29 @@ def _download_cms_rvu_data() -> list[dict]:
     """
     import urllib.request, urllib.error
     # CMS MPFS 2024 RVU file — publicly available, no auth required
-    url = "https://www.cms.gov/medicare/physician-fee-schedule/search/downloads/rvu24d.zip"
-    logger.info(f"CPT: downloading CMS MPFS RVU data from {url}")
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "ConsumerMedicalAI/1.0"})
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            raw = resp.read()
-        logger.info(f"CPT: downloaded {len(raw):,} bytes")
-        return _parse_mpfs_zip(raw)
-    except Exception as e:
-        logger.warning(f"CPT: CMS download failed ({e}) — will try alternate source")
-        return []
+    # CMS renames this file every quarter — try recent known URLs newest-first
+    candidate_urls = [
+        "https://www.cms.gov/medicare/physician-fee-schedule/search/downloads/rvu25a.zip",
+        "https://www.cms.gov/medicare/physician-fee-schedule/search/downloads/rvu24d.zip",
+        "https://www.cms.gov/medicare/physician-fee-schedule/search/downloads/rvu24c.zip",
+        "https://www.cms.gov/medicare/physician-fee-schedule/search/downloads/rvu24b.zip",
+        # Legacy path format used before 2024
+        "https://www.cms.gov/Medicare/Medicare-Fee-for-Service-Payment/PhysicianFeeSched/Downloads/RVU24D.zip",
+    ]
+    for url in candidate_urls:
+        logger.info(f"CPT: trying CMS MPFS URL: {url}")
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "ConsumerMedicalAI/1.0"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                raw = resp.read()
+            logger.info(f"CPT: downloaded {len(raw):,} bytes from {url}")
+            result = _parse_mpfs_zip(raw)
+            if result:
+                return result
+        except Exception as e:
+            logger.debug(f"CPT: {url} failed: {e}")
+    logger.warning("CPT: all CMS MPFS URLs failed — will try alternate source")
+    return []
 
 
 def _parse_mpfs_zip(raw_bytes: bytes) -> list[dict]:
@@ -226,22 +238,38 @@ def _parse_mpfs_zip(raw_bytes: bytes) -> list[dict]:
 def _download_cms_lab_schedule() -> list[dict]:
     """
     Download CMS Clinical Lab Fee Schedule.
-    Adds lab CPT codes with rates not in the MPFS.
+    Tries multiple known URLs (CMS renames files annually).
     """
     import urllib.request
-    url = "https://www.cms.gov/medicare/payment/fee-schedules/clinical-lab/downloads/24clab.zip"
-    logger.info(f"CPT: downloading CMS Lab Fee Schedule from {url}")
+    lab_urls = [
+        "https://www.cms.gov/medicare/payment/fee-schedules/clinical-lab/downloads/25clab.zip",
+        "https://www.cms.gov/medicare/payment/fee-schedules/clinical-lab/downloads/24clab.zip",
+        "https://www.cms.gov/medicare/payment/fee-schedules/clinical-lab/downloads/23clab.zip",
+    ]
+    raw = None
+    for url in lab_urls:
+        logger.info(f"CPT: trying CMS Lab URL: {url}")
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "ConsumerMedicalAI/1.0"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                raw = resp.read()
+            logger.info(f"CPT: lab schedule downloaded ({len(raw):,} bytes) from {url}")
+            break
+        except Exception as e:
+            logger.debug(f"CPT: lab URL failed ({url}): {e}")
+
+    if not raw:
+        logger.warning("CPT: lab schedule download failed: all URLs returned errors")
+        return []
+
+    records = []
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "ConsumerMedicalAI/1.0"})
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            raw = resp.read()
-        records = []
         with zipfile.ZipFile(io.BytesIO(raw)) as zf:
             txt = next((n for n in zf.namelist() if n.upper().endswith(".txt")), None)
             if not txt:
                 return []
-            content = zf.read(txt).decode("latin-1", errors="replace")
-        reader = csv.reader(io.StringIO(content))
+            content_str = zf.read(txt).decode("latin-1", errors="replace")
+        reader = csv.reader(io.StringIO(content_str))
         for row in reader:
             if len(row) < 4:
                 continue
@@ -249,25 +277,23 @@ def _download_cms_lab_schedule() -> list[dict]:
             if not (len(code) == 5 and code.isdigit()):
                 continue
             try:
-                rate_str = row[3].strip().replace("$","").replace(",","")
+                rate_str = row[3].strip().replace("$", "").replace(",", "")
                 rate = float(rate_str) if rate_str else 0.0
                 records.append({
-                    "code":         code,
-                    "description":  row[1].strip()[:200] if len(row) > 1 else "",
-                    "category":     "Lab",
-                    "work_rvu":     0.0,
+                    "code":          code,
+                    "description":   row[1].strip()[:200] if len(row) > 1 else "",
+                    "category":      "Lab",
+                    "work_rvu":      0.0,
                     "medicare_rate": rate,
                 })
             except (ValueError, IndexError):
                 continue
-        logger.info(f"CPT: parsed {len(records)} lab codes")
-        return records
     except Exception as e:
-        logger.warning(f"CPT: lab schedule download failed: {e}")
-        return []
+        logger.warning(f"CPT: lab schedule parse failed: {e}")
+    logger.info(f"CPT: lab schedule yielded {len(records)} records")
+    return records
 
 
-# ── Cache management ──────────────────────────────────────────────────────
 def _load_cache() -> dict:
     try:
         p = _cache_path()
