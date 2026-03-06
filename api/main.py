@@ -82,7 +82,7 @@ UI_HTML = r"""<!DOCTYPE html>
 
   /* ── SPLASH ──────────────────────────────────────────────── */
   #splash{position:fixed;inset:0;background:var(--navy);display:flex;flex-direction:column;
-    align-items:center;justify-content:center;z-index:9000;transition:opacity .5s}
+    align-items:center;justify-content:center;z-index:500;transition:opacity .4s}
   #splash.hiding{opacity:0;pointer-events:none}
   #splash.hidden{display:none;pointer-events:none}
   #splashLogo{max-width:260px;max-height:120px;object-fit:contain;margin-bottom:18px;display:none}
@@ -272,6 +272,8 @@ UI_HTML = r"""<!DOCTYPE html>
   .spin-teal{border-color:rgba(14,124,123,.2);border-top-color:var(--teal)}
   @keyframes spin{to{transform:rotate(360deg)}}
   #letterPreview{white-space:pre-wrap;font-family:Georgia,serif;font-size:12px;line-height:1.8;color:var(--slate);background:#FAFAFA;border:1px solid #E5E7EB;border-radius:8px;padding:18px;max-height:360px;overflow-y:auto}
+  /* Tooltips — rendered by JS so they work on dynamically injected HTML */
+  #_tip{position:fixed;background:#1E293B;color:#fff;font-size:11px;padding:5px 10px;border-radius:5px;pointer-events:none;z-index:99999;max-width:240px;text-align:center;line-height:1.4;display:none;white-space:normal}
   .empty{text-align:center;padding:44px 20px;color:var(--mid)}
   .empty .ico{font-size:44px;margin-bottom:10px}
   .empty p{font-size:13px}
@@ -307,22 +309,22 @@ UI_HTML = r"""<!DOCTYPE html>
   <div style="display:flex;align-items:center;gap:10px">
     <span id="userBadge"></span>
     <span id="roleBadge"></span>
-    <button class="btn btn-outline btn-sm" onclick="logout()" style="color:#fff;border-color:rgba(255,255,255,.3)">Logout</button>
+    <button class="btn btn-outline btn-sm" onclick="logout()" data-tip="Sign out and return to login" style="color:#fff;border-color:rgba(255,255,255,.3)">Logout</button>
   </div>
 </header>
 
 <div id="app">
   <aside>
     <div class="nav-section">Main</div>
-    <a onclick="showPage('dashboard')" id="sb-dashboard" class="active"><span class="ico">📊</span>Dashboard</a>
-    <a onclick="showPage('projects')"  id="sb-projects"><span class="ico">📁</span>Projects</a>
-    <a onclick="showPage('upload')"    id="sb-upload"><span class="ico">📤</span>Upload Bill</a>
-    <a onclick="showPage('manual')"    id="sb-manual"><span class="ico">✏️</span>Manual Entry</a>
-    <a onclick="showPage('bills')"     id="sb-bills"><span class="ico">🧾</span>All Bills</a>
+    <a onclick="showPage('dashboard')" data-tip="View summary stats and recent bills" id="sb-dashboard" class="active"><span class="ico">📊</span>Dashboard</a>
+    <a onclick="showPage('projects')" data-tip="Organise bills into projects"  id="sb-projects"><span class="ico">📁</span>Projects</a>
+    <a onclick="showPage('upload')" id="sb-upload" data-tip="Upload a medical bill image or PDF for AI analysis"><span class="ico">📤</span>Upload Bill</a>
+    <a onclick="showPage('manual')" id="sb-manual" data-tip="Enter a bill manually without scanning"><span class="ico">✏️</span>Manual Entry</a>
+    <a onclick="showPage('bills')" id="sb-bills" data-tip="View and manage all uploaded bills"><span class="ico">🧾</span>All Bills</a>
     <div class="nav-section">Tools</div>
-    <a onclick="showPage('letters')"   id="sb-letters"><span class="ico">✉️</span>Letters</a>
+    <a onclick="showPage('letters')" id="sb-letters" data-tip="Generate AI-written insurance appeal letters"><span class="ico">✉️</span>Letters</a>
     <div class="nav-section">System</div>
-    <a onclick="showPage('settings')"  id="sb-settings"><span class="ico">⚙️</span>Settings & Logs</a>
+    <a onclick="showPage('settings')" id="sb-settings" data-tip="Configure system settings and view logs"><span class="ico">⚙️</span>Settings & Logs</a>
     <a onclick="showPage('admin')"     id="sb-admin" style="display:none"><span class="ico">🛡️</span>Administration</a>
   </aside>
 
@@ -454,8 +456,8 @@ UI_HTML = r"""<!DOCTYPE html>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
         <h1 style="margin:0">All Bills</h1>
         <div style="display:flex;gap:8px">
-          <button class="btn btn-outline" onclick="showPage('manual')">✏️ Manual Entry</button>
-          <button class="btn btn-primary" onclick="showPage('upload')">+ Upload Bill</button>
+          <button class="btn btn-outline" onclick="showPage('manual')" data-tip="Enter a bill by hand — no scan needed">✏️ Manual Entry</button>
+          <button class="btn btn-primary" onclick="showPage('upload')" data-tip="Upload a PDF or image to scan with OCR + AI">+ Upload Bill</button>
         </div>
       </div>
       <div class="card" style="margin-bottom:12px;padding:12px 16px">
@@ -478,7 +480,7 @@ UI_HTML = r"""<!DOCTYPE html>
     <div id="page-edit-bill" class="page">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
         <h1 style="margin:0" id="editBillTitle">✏️ Edit Bill</h1>
-        <button class="btn btn-outline" onclick="history.back()||showPage('bills')">← Back</button>
+        <button class="btn btn-outline" onclick="showPage('dashboard')" data-tip="Return to dashboard">← Dashboard</button>
       </div>
       <div class="card">
         <div class="card-title">Provider & Date</div>
@@ -512,7 +514,7 @@ UI_HTML = r"""<!DOCTYPE html>
         <div id="eb-noitems" style="color:var(--mid);font-size:13px;padding:8px 0">No line items. Click "+ Add Line Item" to add.</div>
       </div>
       <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px">
-        <button class="btn btn-outline" id="ebCancelBtn" onclick="showPage('bills')">Cancel</button>
+        <button class="btn btn-outline" id="ebCancelBtn" onclick="showPage('dashboard')" data-tip="Discard changes">Cancel</button>
         <button class="btn btn-primary" onclick="saveEditBill()" id="saveEditBtn">💾 Save Changes</button>
       </div>
       <input type="hidden" id="eb-bill-id">
@@ -537,17 +539,21 @@ UI_HTML = r"""<!DOCTYPE html>
           ⚠️ No analyzed bills found. Upload and wait for analysis before generating a letter.
         </div>
         <div class="form-row half">
-          <div><label>Your Full Name</label><input id="letterPatientName" type="text" placeholder="Jane Smith"></div>
+          <div><label>Your Full Name</label><input id="letterPatientName" type="text" placeholder="Jane Smith" data-tip="Your full name as it appears on the insurance policy"></div>
           <div><label>Letter Type</label>
-            <select id="letterType">
+            <select id="letterType" data-tip="Choose the type of dispute letter to generate">
               <option value="insurance_appeal">Insurance Appeal</option>
               <option value="provider_dispute">Provider Billing Dispute</option>
               <option value="no_surprises_act">No Surprises Act Dispute</option>
             </select></div>
         </div>
-        <div class="form-row"><label>Output Format</label>
-          <select id="letterFmt"><option value="pdf">PDF</option><option value="docx">Word Document</option></select></div>
-        <button class="btn btn-primary" onclick="generateLetter()" id="genLetterBtn">✉️ Generate Appeal Letter</button>
+        <div class="form-row half">
+          <div><label>Output Format</label>
+            <select id="letterFmt" data-tip="Download as PDF or editable Word document"><option value="pdf">PDF</option><option value="docx">Word Document</option></select></div>
+          <div><label>Associate with Project <span style="font-size:11px;color:var(--mid)">(optional)</span></label>
+            <select id="letterProjectId" data-tip="Save this letter under a project for easy retrieval"><option value="">— No Project —</option></select></div>
+        </div>
+        <button class="btn btn-primary" onclick="generateLetter()" id="genLetterBtn" data-tip="Generate an AI-written appeal letter based on the detected billing anomalies">✉️ Generate Appeal Letter</button>
       </div>
       <div id="letterResult" style="display:none">
         <div class="card">
@@ -565,7 +571,6 @@ UI_HTML = r"""<!DOCTYPE html>
         <button class="btn btn-primary"  id="stab-status"  onclick="showSettingsTab('status')">System Status</button>
         <button class="btn btn-outline"  id="stab-ollama"  onclick="showSettingsTab('ollama')">🤖 Ollama</button>
         <button class="btn btn-outline"  id="stab-logs"    onclick="showSettingsTab('logs')">📋 Live Logs</button>
-        <button class="btn btn-outline"  id="stab-cpt"     onclick="showSettingsTab('cpt')">💊 CPT Codes</button>
         <button class="btn btn-outline"  id="stab-account" onclick="showSettingsTab('account')">👤 Account</button>
       </div>
 
@@ -621,26 +626,7 @@ UI_HTML = r"""<!DOCTYPE html>
       </div>
 
       <!-- CPT tab -->
-      <div id="stab-cpt-panel" style="display:none">
-        <div id="cptStatusCard" class="card">
-          <div class="card-title">💊 CPT Code Database</div>
-          <div id="cptStatusBody"><p style="color:var(--mid);font-size:13px">Loading…</p></div>
-        </div>
-        <div class="card">
-          <div class="card-title">About CPT Data</div>
-          <p style="font-size:13px;color:var(--mid);line-height:1.8">
-            CPT codes are downloaded from <strong>CMS Medicare Physician Fee Schedule (MPFS)</strong>
-            and the <strong>CMS Clinical Lab Fee Schedule</strong> — both publicly available
-            with no API key required. The bundled fallback covers 90+ of the most common codes
-            so anomaly detection works immediately even without internet access.<br><br>
-            Data refreshes automatically every <strong>7 days</strong>. Admins can trigger
-            a manual refresh below.
-          </p>
-          <div id="cptAdminActions" style="display:none;margin-top:12px">
-            <button class="btn btn-primary" onclick="refreshCptDb()" id="cptRefreshBtn">⬇ Download Fresh CPT Data from CMS</button>
-          </div>
-        </div>
-      </div>
+
 
       <!-- Account tab -->
       <div id="stab-account-panel" style="display:none">
@@ -655,6 +641,7 @@ UI_HTML = r"""<!DOCTYPE html>
         <button class="btn btn-primary"  id="adminTab-users"    onclick="showAdminTab('users')">👥 Users</button>
         <button class="btn btn-outline"  id="adminTab-branding" onclick="showAdminTab('branding')">🎨 Branding</button>
         <button class="btn btn-outline"  id="adminTab-system"   onclick="showAdminTab('system')">⚙️ System</button>
+        <button class="btn btn-outline"  id="adminTab-cpt"      onclick="showAdminTab('cpt')">💊 CPT Codes</button>
       </div>
 
       <div id="admin-tab-users">
@@ -698,6 +685,30 @@ UI_HTML = r"""<!DOCTYPE html>
       <div id="admin-tab-system" style="display:none">
         <h2>System Information</h2>
         <div id="adminSystemInfo" class="card"><p style="color:var(--mid);font-size:13px">Loading…</p></div>
+      </div>
+
+      <div id="admin-tab-cpt" style="display:none">
+        <h2>💊 CPT Code Database</h2>
+        <div id="cptStatusCard" class="card">
+          <div class="card-title">Database Status</div>
+          <div id="cptStatusBody"><p style="color:var(--mid);font-size:13px">Loading…</p></div>
+        </div>
+        <div class="card">
+          <div class="card-title">About CPT Data</div>
+          <p style="font-size:13px;color:var(--mid);line-height:1.8">
+            CPT codes are downloaded from the <strong>CMS Medicare Physician Fee Schedule (MPFS)</strong>
+            and the <strong>CMS Clinical Lab Fee Schedule</strong> — both publicly available,
+            no API key required. The bundled fallback covers 90+ of the most common codes
+            so anomaly detection works immediately even without internet access.<br><br>
+            Data refreshes automatically every <strong>7 days</strong>.
+          </p>
+          <div style="margin-top:14px">
+            <button class="btn btn-primary" onclick="refreshCptDb()" id="cptRefreshBtn"
+              data-tip="Download latest CPT codes and Medicare pricing from CMS">
+              ⬇ Download Fresh CPT Data from CMS
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -818,6 +829,40 @@ let _logSSE = null, _allLogEntries = [], _ollamaInterval = null;
 const PROJECT_COLORS = ['#0E7C7B','#0B2545','#059669','#7C3AED','#EA580C','#DC2626','#B7791F','#0891B2','#DB2777','#65A30D'];
 
 // ═══════════════════════════════════════════════════════════════════════════
+// TOOLTIP ENGINE (event delegation — works on dynamically rendered HTML)
+// ═══════════════════════════════════════════════════════════════════════════
+(function() {
+  const tip = document.createElement('div');
+  tip.id = '_tip';
+  document.body.appendChild(tip);
+  let _tid = null;
+  document.addEventListener('mouseover', function(e) {
+    const el = e.target.closest('[data-tip]');
+    if (!el) return;
+    clearTimeout(_tid);
+    _tid = setTimeout(function() {
+      tip.textContent = el.getAttribute('data-tip');
+      tip.style.display = 'block';
+      const r = el.getBoundingClientRect();
+      let left = r.left + r.width/2 - tip.offsetWidth/2;
+      let top  = r.top - tip.offsetHeight - 8 + window.scrollY;
+      if (left < 6) left = 6;
+      if (left + tip.offsetWidth > window.innerWidth - 6) left = window.innerWidth - tip.offsetWidth - 6;
+      if (top < window.scrollY + 6) top = r.bottom + 8 + window.scrollY;
+      tip.style.left = left + 'px';
+      tip.style.top  = top + 'px';
+    }, 350);
+  });
+  document.addEventListener('mouseout', function(e) {
+    if (!e.target.closest('[data-tip]')) return;
+    clearTimeout(_tid);
+    tip.style.display = 'none';
+  });
+  document.addEventListener('click', function() { clearTimeout(_tid); tip.style.display='none'; });
+  document.addEventListener('scroll', function() { tip.style.display='none'; }, true);
+})();
+
+// ═══════════════════════════════════════════════════════════════════════════
 // BOOT
 // ═══════════════════════════════════════════════════════════════════════════
 function boot() {
@@ -843,7 +888,7 @@ function hideSplash() {
   if (!s) return;
   s.style.display = 'none';
   s.style.visibility = 'hidden';
-  s.style.opacity = '0';
+  s.style.opacity = '1';   // reset for next showSplash
   s.style.pointerEvents = 'none';
   s.setAttribute('hidden', '');
 }
@@ -928,6 +973,7 @@ async function doLogin() {
     if (!r.ok) throw new Error((await r.json()).detail || 'Login failed');
     const data = await r.json();
     token = data.access_token; localStorage.setItem('cmai_token', token);
+    hideSplash(); // hide splash (shown during logout) when user logs in
     document.getElementById('authOverlay').style.display = 'none';
     await loadUser();
     await Promise.all([loadDashboard(), loadProjects()]);
@@ -962,32 +1008,30 @@ async function loadUser() {
 }
 
 function logout() {
-  stopLogStream(); stopOllamaPolling();
-  token = ''; localStorage.removeItem('cmai_token');
+  // Stop background processes immediately
+  try { stopLogStream(); } catch(e) {}
+  try { stopOllamaPolling(); } catch(e) {}
+
+  // Clear auth state
+  token = '';
+  try { localStorage.removeItem('cmai_token'); } catch(e) {}
   currentUser = null;
-
-  // Show splash then auth
-  showSplash();
-
-  // Clear all data
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-dashboard').classList.add('active');
-  document.getElementById('userBadge').textContent = '';
-  document.getElementById('roleBadge').textContent = '';
-  document.getElementById('sb-admin').style.display = 'none';
-  document.getElementById('recentBills').innerHTML = '<div class="empty"><div class="ico">📋</div><p>No bills uploaded yet.</p></div>';
-  document.getElementById('billsTable').innerHTML = '';
-  document.getElementById('projectGrid').innerHTML = '';
   bills = []; projects = [];
+
+  // Reset UI
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const dash = document.getElementById('page-dashboard');
+  if (dash) dash.classList.add('active');
+  ['userBadge','roleBadge'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=''; });
+  const adm = document.getElementById('sb-admin'); if(adm) adm.style.display='none';
+  ['recentBills','billsTable','projectGrid'].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=''; });
   ['ds-total','ds-analyzed','ds-savings','ds-anomalies','ds-projects'].forEach(id => {
-    document.getElementById(id).textContent = '—';
+    const el=document.getElementById(id); if(el) el.textContent='—';
   });
 
-  // Show splash for 1.5s then auth overlay
-  setTimeout(() => {
-    hideSplash();
-    showAuth();
-  }, 1500);
+  // Show splash briefly then login - splash z-index lowered so auth appears on top
+  showSplash();
+  setTimeout(function() { showAuth(); }, 800);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1043,7 +1087,7 @@ function showPage(name) {
 // SETTINGS TABS
 // ═══════════════════════════════════════════════════════════════════════════
 function showSettingsTab(tab) {
-  ['status','ollama','logs','cpt','account'].forEach(t => {
+  ['status','ollama','logs','account'].forEach(t => {
     const panel = document.getElementById(`stab-${t}-panel`);
     const btn   = document.getElementById(`stab-${t}`);
     if (panel) panel.style.display = t===tab ? '' : 'none';
@@ -1053,7 +1097,6 @@ function showSettingsTab(tab) {
   else                stopLogStream();
   if (tab==='ollama') { loadOllamaStatus(); startOllamaPolling(); }
   else                stopOllamaPolling();
-  if (tab==='cpt')    loadCptStatus();
 }
 
 // ── System status ─────────────────────────────────────────────────────────
@@ -1426,13 +1469,14 @@ function billTableRow(b) {
     <td>${b.provider_name||'—'}</td><td>${b.bill_date||'—'}</td>
     <td>$${(b.total_charged||0).toLocaleString()}</td><td>${statusBadge(b.status)}</td>
     <td><div class="action-bar">
-      <button class="btn btn-outline btn-sm" onclick="viewBill('${b.id}')">🔍</button>
-      <button class="btn btn-outline btn-sm" onclick="viewBillFile('${b.id}','${b.filename}')">📄</button>
-      <button class="btn btn-outline btn-sm" onclick="showLogModal('${b.id}')">📋</button>
-      ${b.status==='analyzed'?`<button class="btn btn-primary btn-sm" onclick="startLetter('${b.id}')">✉️</button>`:''}
-      <button class="btn btn-warning btn-sm" onclick="reanalyzeBill('${b.id}')">🔄</button>
-      <button class="btn btn-ghost btn-sm" onclick="openAssignModal('${b.id}')">📁</button>
-      <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="deleteBill('${b.id}')">🗑</button>
+      <button class="btn btn-outline btn-sm" onclick="viewBill('${b.id}')" data-tip="View full analysis and anomaly report">🔍 View</button>
+      <button class="btn btn-outline btn-sm" onclick="editBill('${b.id}')" data-tip="Edit provider, dates, totals and line items">✏️ Edit</button>
+      <button class="btn btn-outline btn-sm" onclick="viewBillFile('${b.id}','${b.filename}')" data-tip="View the original uploaded bill file">📄 File</button>
+      <button class="btn btn-outline btn-sm" onclick="showLogModal('${b.id}')" data-tip="View the processing and OCR log for this bill">📋 Log</button>
+      ${b.status==='analyzed'?`<button class="btn btn-primary btn-sm" onclick="startLetter('${b.id}')" data-tip="Generate an AI appeal letter for this bill">✉️ Letter</button>`:''}
+      <button class="btn btn-warning btn-sm" onclick="reanalyzeBill('${b.id}')" data-tip="Re-run OCR and AI analysis">🔄</button>
+      <button class="btn btn-ghost btn-sm" onclick="openAssignModal('${b.id}')" data-tip="Move this bill to a different project">📁</button>
+      <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="deleteBill('${b.id}')" data-tip="Permanently delete this bill">🗑</button>
     </div></td></tr>`;
 }
 
@@ -1471,9 +1515,9 @@ async function viewBill(id) {
           ${proj?`<span style="font-size:11px;background:${proj.color}22;color:${proj.color};padding:3px 10px;border-radius:20px;font-weight:600">📁 ${proj.name}</span>`:''}
           <span class="badge" style="background:${riskColor}20;color:${riskColor};padding:5px 12px">${riskLabel}</span>
           <button class="btn btn-outline btn-sm" onclick="viewBillFile('${b.id}','${b.filename}')">📄 View Bill</button>
-          <button class="btn btn-outline btn-sm" onclick="editBill('${b.id}')">✏️ Edit</button>
-          <button class="btn btn-outline btn-sm" onclick="showLogModal('${b.id}')">📋 Log</button>
-          <button class="btn btn-warning btn-sm" onclick="reanalyzeBill('${b.id}')">🔄 Re-analyse</button>
+          <button class="btn btn-outline btn-sm" onclick="editBill('${b.id}')" data-tip="Edit bill details and line items">✏️ Edit</button>
+          <button class="btn btn-outline btn-sm" onclick="showLogModal('${b.id}')" data-tip="View processing log for this bill">📋 Log</button>
+          <button class="btn btn-warning btn-sm" onclick="reanalyzeBill('${b.id}')" data-tip="Re-run OCR and AI analysis on this bill">🔄 Re-analyse</button>
           ${b.status==='analyzed'?`<button class="btn btn-primary btn-sm" onclick="startLetter('${b.id}')">✉️ Letter</button>`:''}
         </div>
       </div>
@@ -1703,7 +1747,13 @@ function resetUpload() {
 async function loadLetterBillSelect() {
   const sel = document.getElementById('letterBillId');
   const msg = document.getElementById('letterNoBillsMsg');
+  const projSel = document.getElementById('letterProjectId');
   sel.innerHTML = '<option value="">— loading… —</option>';
+  if (projSel) {
+    projSel.innerHTML = '<option value="">— No Project —</option>';
+    projects.forEach(p => projSel.insertAdjacentHTML('beforeend',
+      `<option value="${p.id}">${p.name}</option>`));
+  }
   try {
     const all      = await apiFetch('/api/bills');
     const analyzed = all.filter(b=>b.status==='analyzed');
@@ -1712,12 +1762,13 @@ async function loadLetterBillSelect() {
       msg.style.display='none';
       sel.innerHTML = '<option value="">— choose a bill —</option>'+
         analyzed.map(b=>`<option value="${b.id}">${b.provider_name||'Bill'} — ${b.bill_date||'unknown date'} ($${(b.total_charged||0).toLocaleString()})</option>`).join('');
+      sel.onchange = () => {
+        const chosen = analyzed.find(b=>b.id===sel.value);
+        if(chosen && chosen.project_id && projSel) projSel.value = chosen.project_id||'';
+      };
     }
   } catch { sel.innerHTML='<option value="">— error —</option>'; }
 }
-
-function startLetter(billId) { showPage('letters'); setTimeout(()=>{ document.getElementById('letterBillId').value=billId; },100); }
-
 async function generateLetter() {
   const btn  = document.getElementById('genLetterBtn');
   const bill = document.getElementById('letterBillId').value;
@@ -1727,12 +1778,14 @@ async function generateLetter() {
   btn.disabled=true; btn.innerHTML='<div class="spin"></div> Generating…';
   document.getElementById('letterResult').style.display='none';
   try {
+    const projEl = document.getElementById('letterProjectId');
     const letter = await apiFetch('/api/letters','POST',{
       bill_id:bill, patient_name:name,
       letter_type:document.getElementById('letterType').value,
       fmt:document.getElementById('letterFmt').value,
+      project_id: projEl ? (projEl.value||null) : null,
     });
-    document.getElementById('letterPreview').textContent = letter.content?.substring(0,1200)+(letter.content?.length>1200?'\n\n[… continued in download …]':'');
+    document.getElementById('letterPreview').textContent = (letter.content||'').substring(0,1200)+((letter.content||'').length>1200?'\n\n[… continued in download …]':'');
     const dl = document.getElementById('letterDownloadLink');
     dl.onclick = async(e)=>{
       e.preventDefault();
@@ -1740,10 +1793,12 @@ async function generateLetter() {
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href=url;
-      a.download=`appeal_letter.${document.getElementById('letterFmt').value}`; a.click();
+      a.download='appeal_letter.'+document.getElementById('letterFmt').value; a.click();
     };
     document.getElementById('letterResult').style.display='block';
     toast('Letter generated!','success');
+    // Refresh project letters panel if open
+    if(letter.project_id) loadProjectLetters(letter.project_id);
   } catch(e) { toast(e.message,'error'); }
   finally { btn.disabled=false; btn.innerHTML='✉️ Generate Appeal Letter'; }
 }
@@ -1752,7 +1807,7 @@ async function generateLetter() {
 // ADMIN
 // ═══════════════════════════════════════════════════════════════════════════
 function showAdminTab(tab) {
-  ['users','branding','system'].forEach(t=>{
+  ['users','branding','system','cpt'].forEach(t=>{
     const el = document.getElementById(`admin-tab-${t}`);
     if(el) el.style.display = t===tab?'block':'none';
     const btn = document.getElementById(`adminTab-${t}`);
@@ -1761,6 +1816,7 @@ function showAdminTab(tab) {
   if(tab==='users')    loadAdminUsers();
   if(tab==='branding') loadBrandingAdmin();
   if(tab==='system')   loadAdminSystem();
+  if(tab==='cpt')      loadCptStatus();
 }
 
 async function loadAdminUsers() {
@@ -1869,6 +1925,109 @@ async function deleteUser(userId, email) {
 // ═══════════════════════════════════════════════════════════════════════════
 // ═══════════════════════════════════════════════════════════════════════════
 // CPT SEARCH / DROPDOWN HELPERS
+let _cptTimers = {};
+
+async function cptAutocomplete(inputEl, descId, medId) {
+  const inputId = inputEl.id;
+  if (_cptTimers[inputId]) clearTimeout(_cptTimers[inputId]);
+
+  // Single shared floating dropdown rendered at body level — never clipped
+  let dd = document.getElementById('_cpt_dd');
+  if (!dd) {
+    dd = document.createElement('div');
+    dd.id = '_cpt_dd';
+    dd.style.cssText = 'position:fixed;background:#fff;border:1px solid #CBD5E1;border-radius:8px;' +
+      'max-height:260px;overflow-y:auto;z-index:50000;box-shadow:0 6px 20px rgba(0,0,0,.15);' +
+      'display:none;min-width:340px';
+    document.body.appendChild(dd);
+    // Hide on outside click
+    document.addEventListener('mousedown', e => {
+      if (!dd.contains(e.target) && e.target !== dd._inputEl) {
+        dd.style.display = 'none';
+      }
+    });
+  }
+
+  const q = inputEl.value.trim();
+  dd._inputEl = inputEl;
+
+  if (!q || q.length < 1) { dd.style.display = 'none'; return; }
+
+  _cptTimers[inputId] = setTimeout(async () => {
+    const results = await cptSearch(q);
+    dd.innerHTML = '';
+
+    const pick = (code, desc, rate) => {
+      inputEl.value = code;
+      const descEl = document.getElementById(descId);
+      if (descEl) descEl.value = desc;
+      const medEl  = document.getElementById(medId);
+      if (medEl)  medEl.textContent = rate > 0 ? 'ℹ️ Medicare rate: $' + rate.toFixed(2) : '';
+      // Update backing arrays
+      const i = parseInt(inputId.split('-').pop());
+      if (inputId.startsWith('eb-') && _editItems[i]) {
+        _editItems[i].cpt_code = code;
+        _editItems[i].description = desc;
+        _editItems[i].medicare_rate = rate || 0;
+      }
+      if (inputId.startsWith('mb-') && _manualItems[i]) {
+        _manualItems[i].cpt_code = code;
+        _manualItems[i].description = desc;
+      }
+      dd.style.display = 'none';
+    };
+
+    // Helper to make a row
+    const makeRow = (html, onClick, italic) => {
+      const d = document.createElement('div');
+      d.style.cssText = 'padding:9px 14px;cursor:pointer;border-bottom:1px solid #F8FAFC;font-size:12px' +
+        (italic ? ';color:#64748B;font-style:italic' : '');
+      d.innerHTML = html;
+      d.onmousedown = e => { e.preventDefault(); onClick(); };
+      d.onmouseover = () => d.style.background = '#F0FDF9';
+      d.onmouseout  = () => d.style.background = '';
+      return d;
+    };
+
+    // UNLISTED always first
+    dd.appendChild(makeRow(
+      'UNLISTED — Unlisted / Not in CPT database', 
+      () => pick('UNLISTED', 'Unlisted Procedure', 0), 
+      true
+    ));
+
+    if (results.length === 0) {
+      const none = document.createElement('div');
+      none.style.cssText = 'padding:9px 14px;color:#94A3B8;font-size:12px';
+      none.textContent = 'No matching codes found';
+      dd.appendChild(none);
+    } else {
+      results.forEach(r => {
+        const rateStr = r.medicare_rate > 0
+          ? '<span style="float:right;color:#0D9488;font-weight:600">Medicare $' + r.medicare_rate.toFixed(0) + '</span>'
+          : '';
+        dd.appendChild(makeRow(
+          '<b>' + r.code + '</b>' + rateStr + '<br><span style="color:#64748B">' +
+            (r.description || '').substring(0, 72) + '</span>',
+          () => pick(r.code, r.description || '', r.medicare_rate || 0),
+          false
+        ));
+      });
+    }
+
+    // Position dropdown below the input field
+    const rect = inputEl.getBoundingClientRect();
+    const ddW  = Math.max(rect.width, 340);
+    let   left = rect.left;
+    if (left + ddW > window.innerWidth - 8) left = window.innerWidth - ddW - 8;
+    dd.style.left   = Math.max(4, left) + 'px';
+    dd.style.top    = (rect.bottom + 4) + 'px';
+    dd.style.width  = ddW + 'px';
+    dd.style.display = 'block';
+  }, 220);
+}
+
+
 // ═══════════════════════════════════════════════════════════════════════════
 let _cptCache = {};
 
@@ -1964,41 +2123,48 @@ function renderManualItems() {
   const noItems   = document.getElementById('mb-noitems');
   if (!container) return;
   noItems.style.display = _manualItems.length ? 'none' : '';
-  container.innerHTML = _manualItems.map((item, i) => `
-    <div style="display:grid;grid-template-columns:130px 1fr 70px 100px 110px 32px;gap:8px;align-items:end;margin-bottom:10px;padding:10px;background:#F8FAFC;border-radius:8px;position:relative">
-      <div>
-        <label style="font-size:11px">CPT Code</label>
-        <input id="mb-cpt-${i}" type="text" value="${item.cpt_code}" placeholder="e.g. 99213"
-          style="font-size:13px" oninput="_manualItems[${i}].cpt_code=this.value" autocomplete="off">
+  container.innerHTML = _manualItems.map((item, i) => {
+    const cpt  = (item.cpt_code||'').replace(/"/g,'&quot;');
+    const desc = (item.description||'').replace(/"/g,'&quot;');
+    const svcDate = (item.service_date||'').substring(0,10);
+    return `<div style="position:relative;background:#F8FAFC;border-radius:8px;padding:10px;margin-bottom:10px">
+      <div style="display:grid;grid-template-columns:150px 1fr 60px 110px 110px 32px;gap:8px;align-items:end">
+        <div style="position:relative">
+          <label style="font-size:11px;display:block;margin-bottom:3px">CPT Code <span style="color:var(--mid)">(type to search)</span></label>
+          <input id="mb-cpt-${i}" type="text" value="${cpt}" placeholder="e.g. 99213"
+            autocomplete="off" style="font-size:13px;width:100%"
+            oninput="_manualItems[${i}].cpt_code=this.value;cptAutocomplete(this,'mb-desc-${i}','mb-med-${i}')">
+          <div id="mb-dd-${i}" style="display:none;position:absolute;top:100%;left:0;width:340px;background:#fff;border:1px solid #CBD5E1;border-radius:6px;max-height:200px;overflow-y:auto;z-index:6000;box-shadow:0 4px 12px rgba(0,0,0,.15)"></div>
+        </div>
+        <div>
+          <label style="font-size:11px;display:block;margin-bottom:3px">Description</label>
+          <input id="mb-desc-${i}" type="text" value="${desc}" placeholder="Service description"
+            style="font-size:13px;width:100%" oninput="_manualItems[${i}].description=this.value">
+        </div>
+        <div>
+          <label style="font-size:11px;display:block;margin-bottom:3px">Qty</label>
+          <input type="number" min="1" value="${item.quantity||1}" style="font-size:13px;width:100%"
+            oninput="_manualItems[${i}].quantity=parseInt(this.value)||1">
+        </div>
+        <div>
+          <label style="font-size:11px;display:block;margin-bottom:3px">Charged ($)</label>
+          <input type="number" step="0.01" min="0" value="${item.charged_amount||0}" placeholder="0.00"
+            style="font-size:13px;width:100%" oninput="_manualItems[${i}].charged_amount=parseFloat(this.value)||0">
+        </div>
+        <div>
+          <label style="font-size:11px;display:block;margin-bottom:3px">Service Date</label>
+          <input type="date" value="${svcDate}" style="font-size:13px;width:100%"
+            oninput="_manualItems[${i}].service_date=this.value">
+        </div>
+        <div style="padding-top:18px">
+          <button onclick="removeManualItem(${i})" style="background:#FEE2E2;color:#991B1B;border:none;border-radius:5px;padding:6px 10px;cursor:pointer" data-tip="Remove this line item">✕</button>
+        </div>
+        <div id="mb-med-${i}" style="grid-column:2/span 4;font-size:11px;color:var(--teal);min-height:14px"></div>
       </div>
-      <div>
-        <label style="font-size:11px">Description</label>
-        <input id="mb-desc-${i}" type="text" value="${item.description}" placeholder="Service description"
-          style="font-size:13px" oninput="_manualItems[${i}].description=this.value">
-      </div>
-      <div>
-        <label style="font-size:11px">Qty</label>
-        <input type="number" min="1" value="${item.quantity||1}" style="font-size:13px"
-          oninput="_manualItems[${i}].quantity=parseInt(this.value)||1">
-      </div>
-      <div>
-        <label style="font-size:11px">Charged ($)</label>
-        <input type="number" step="0.01" min="0" value="${item.charged_amount}" placeholder="0.00"
-          style="font-size:13px" oninput="_manualItems[${i}].charged_amount=parseFloat(this.value)||0">
-      </div>
-      <div>
-        <label style="font-size:11px">Service Date</label>
-        <input type="date" value="${item.service_date}" style="font-size:13px"
-          oninput="_manualItems[${i}].service_date=this.value">
-      </div>
-      <div style="padding-bottom:2px">
-        <button class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;border:none;padding:6px 8px"
-          onclick="removeManualItem(${i})">✕</button>
-      </div>
-    </div>`).join('');
-  // Wire CPT dropdowns after render
-  _manualItems.forEach((_, i) => makeCptDropdown(`mb-row-${i}`, `mb-cpt-${i}`, `mb-desc-${i}`));
+    </div>`;
+  }).join('');
 }
+
 
 async function submitManualBill() {
   const provider = document.getElementById('mb-provider').value.trim();
@@ -2086,44 +2252,53 @@ function renderEditItems() {
   const noItems   = document.getElementById('eb-noitems');
   if (!container) return;
   noItems.style.display = _editItems.length ? 'none' : '';
-  container.innerHTML = _editItems.map((item, i) => `
-    <div style="display:grid;grid-template-columns:130px 1fr 70px 100px 110px 32px;gap:8px;align-items:end;margin-bottom:10px;padding:10px;background:#F8FAFC;border-radius:8px">
-      <div>
-        <label style="font-size:11px">CPT Code</label>
-        <input id="eb-cpt-${i}" type="text" value="${item.cpt_code||''}" placeholder="e.g. 99213"
-          style="font-size:13px" oninput="_editItems[${i}].cpt_code=this.value" autocomplete="off">
+  container.innerHTML = _editItems.map((item, i) => {
+    const cpt  = (item.cpt_code||'').replace(/"/g,'&quot;');
+    const desc = (item.description||'').replace(/"/g,'&quot;');
+    const svcDate = (item.service_date||'').substring(0,10);
+    const medRef  = item.medicare_rate > 0
+      ? `<div style="grid-column:2/span 4;font-size:11px;color:var(--teal);margin-top:2px">
+           ℹ️ Medicare rate: <b>$${item.medicare_rate.toFixed(2)}</b>
+           ${item.charged_amount>0 ? '· <b>'+(((item.charged_amount/item.medicare_rate)-1)*100).toFixed(0)+'%</b> above Medicare' : ''}
+         </div>` : '';
+    return `<div style="position:relative;background:#F8FAFC;border-radius:8px;padding:10px;margin-bottom:10px">
+      <div style="display:grid;grid-template-columns:150px 1fr 60px 110px 110px 32px;gap:8px;align-items:end">
+        <div style="position:relative">
+          <label style="font-size:11px;display:block;margin-bottom:3px">CPT Code <span style="color:var(--mid)">(type to search)</span></label>
+          <input id="eb-cpt-${i}" type="text" value="${cpt}" placeholder="e.g. 99213"
+            autocomplete="off" style="font-size:13px;width:100%"
+            oninput="_editItems[${i}].cpt_code=this.value;cptAutocomplete(this,'eb-desc-${i}','eb-med-${i}')">
+          <div id="eb-dd-${i}" style="display:none;position:absolute;top:100%;left:0;width:340px;background:#fff;border:1px solid #CBD5E1;border-radius:6px;max-height:200px;overflow-y:auto;z-index:6000;box-shadow:0 4px 12px rgba(0,0,0,.15)"></div>
+        </div>
+        <div>
+          <label style="font-size:11px;display:block;margin-bottom:3px">Description</label>
+          <input id="eb-desc-${i}" type="text" value="${desc}" placeholder="Service description"
+            style="font-size:13px;width:100%" oninput="_editItems[${i}].description=this.value">
+        </div>
+        <div>
+          <label style="font-size:11px;display:block;margin-bottom:3px">Qty</label>
+          <input type="number" min="1" value="${item.quantity||1}" style="font-size:13px;width:100%"
+            oninput="_editItems[${i}].quantity=parseInt(this.value)||1">
+        </div>
+        <div>
+          <label style="font-size:11px;display:block;margin-bottom:3px">Charged ($)</label>
+          <input type="number" step="0.01" min="0" value="${item.charged_amount||0}" placeholder="0.00"
+            style="font-size:13px;width:100%" oninput="_editItems[${i}].charged_amount=parseFloat(this.value)||0">
+        </div>
+        <div>
+          <label style="font-size:11px;display:block;margin-bottom:3px">Service Date</label>
+          <input type="date" value="${svcDate}" style="font-size:13px;width:100%"
+            oninput="_editItems[${i}].service_date=this.value">
+        </div>
+        <div style="padding-top:18px">
+          <button onclick="removeEditItem(${i})" style="background:#FEE2E2;color:#991B1B;border:none;border-radius:5px;padding:6px 10px;cursor:pointer" data-tip="Remove this line item">✕</button>
+        </div>
+        <div id="eb-med-${i}" style="grid-column:2/span 4;font-size:11px;color:var(--teal);margin-top:2px;min-height:14px">${item.medicare_rate>0?'ℹ️ Medicare rate: $'+item.medicare_rate.toFixed(2):''}</div>
       </div>
-      <div>
-        <label style="font-size:11px">Description</label>
-        <input id="eb-desc-${i}" type="text" value="${(item.description||'').replace(/"/g,'&quot;')}" placeholder="Service description"
-          style="font-size:13px" oninput="_editItems[${i}].description=this.value">
-      </div>
-      <div>
-        <label style="font-size:11px">Qty</label>
-        <input type="number" min="1" value="${item.quantity||1}" style="font-size:13px"
-          oninput="_editItems[${i}].quantity=parseInt(this.value)||1">
-      </div>
-      <div>
-        <label style="font-size:11px">Charged ($)</label>
-        <input type="number" step="0.01" min="0" value="${item.charged_amount||0}" placeholder="0.00"
-          style="font-size:13px" oninput="_editItems[${i}].charged_amount=parseFloat(this.value)||0">
-      </div>
-      <div>
-        <label style="font-size:11px">Service Date</label>
-        <input type="date" value="${(item.service_date||'').substring(0,10)}" style="font-size:13px"
-          oninput="_editItems[${i}].service_date=this.value">
-      </div>
-      <div style="padding-bottom:2px">
-        <button class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;border:none;padding:6px 8px"
-          onclick="removeEditItem(${i})">✕</button>
-      </div>
-      ${item.medicare_rate>0?`<div style="grid-column:2/span 4;font-size:11px;color:var(--teal)">
-        ℹ️ Medicare reference rate: $${item.medicare_rate.toFixed(2)}
-        ${item.charged_amount>0&&item.medicare_rate>0?`· <b>${((item.charged_amount/item.medicare_rate-1)*100).toFixed(0)}%</b> above Medicare`:''}
-      </div>`:''}
-    </div>`).join('');
-  _editItems.forEach((_, i) => makeCptDropdown(`eb-row-${i}`, `eb-cpt-${i}`, `eb-desc-${i}`));
+    </div>`;
+  }).join('');
 }
+
 
 async function saveEditBill() {
   const billId = document.getElementById('eb-bill-id').value;

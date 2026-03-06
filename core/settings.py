@@ -47,7 +47,7 @@ class Settings(BaseSettings):
 
     # ── Application ────────────────────────────────────────────────────────
     app_name: str      = "Consumer Medical AI"
-    app_version: str   = "0.1.0"
+    app_version: str   = "0.6.0"
     debug: bool        = False
     secret_key: str    = Field(default="change-me-in-production-32-chars-min")
     api_port: int      = 8000

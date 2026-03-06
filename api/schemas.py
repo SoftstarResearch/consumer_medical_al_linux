@@ -150,10 +150,12 @@ class LetterRequest(BaseModel):
     patient_name: str
     letter_type:  str = "insurance_appeal"
     fmt:          str = "pdf"
+    project_id:   Optional[str] = None
 
 class LetterOut(BaseModel):
     id:          str
     bill_id:     str
+    project_id:  Optional[str] = None
     status:      str
     letter_type: str
     content:     str
@@ -164,6 +166,7 @@ class LetterOut(BaseModel):
 class LetterSummary(BaseModel):
     id:          str
     bill_id:     str
+    project_id:  Optional[str] = None
     status:      str
     letter_type: str
     created_at:  datetime

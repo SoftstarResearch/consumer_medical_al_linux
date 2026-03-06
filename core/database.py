@@ -189,10 +189,12 @@ class AppealLetter(Base):
     letter_type  = Column(String, default="insurance_appeal")
     content      = Column(Text, default="")
     file_path    = Column(String, default="")
+    project_id   = Column(String, ForeignKey("projects.id"), nullable=True)
     created_at   = Column(DateTime, default=datetime.utcnow)
     updated_at   = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-    bill = relationship("Bill", back_populates="letters")
+    bill    = relationship("Bill", back_populates="letters")
+    project = relationship("Project", foreign_keys=[project_id])
 
 
 class AppConfig(Base):
@@ -242,6 +244,7 @@ def _migrate_existing_db() -> None:
         ("users",    "updated_at", "DATETIME"),
         ("bills",    "project_id", "VARCHAR REFERENCES projects(id)"),
         ("bills",    "is_manual",  "BOOLEAN DEFAULT 0"),
+        ("appeal_letters", "project_id", "VARCHAR REFERENCES projects(id)"),
     ]
     with engine.connect() as conn:
         # projects table is created by create_all; just handle new columns on existing tables

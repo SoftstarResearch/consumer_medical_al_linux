@@ -664,6 +664,7 @@ def generate_letter(
     )
     letter = AppealLetter(
         bill_id=bill.id,
+        project_id=payload.project_id or bill.project_id or None,
         status=LetterStatus.READY,
         letter_type=payload.letter_type,
         content=letter_text,
