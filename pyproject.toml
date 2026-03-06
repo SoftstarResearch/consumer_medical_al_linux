@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "consumer-medical-ai"
+version = "0.1.0"
+description = "Open-Source Patient Billing Intelligence Platform"
+requires-python = ">=3.11"
+readme = "README.md"
+
+# IMPORTANT — layout note:
+# The zip extracts so that SCRIPT_DIR *is* the consumer_medical_ai package
+# (it has __init__.py at its root). This means the importable package name
+# is the directory name, and sys.path must contain SCRIPT_DIR's PARENT, not
+# SCRIPT_DIR itself.
+#
+# where=[".."] tells setuptools: "look one level up for packages to find".
+# From SCRIPT_DIR the parent is ".." and setuptools will find the
+# consumer_medical_ai package (i.e. SCRIPT_DIR itself) there.
+#
+# This produces an editable install whose .pth file correctly adds
+# dirname(SCRIPT_DIR) to sys.path, making `import consumer_medical_ai` work.
+[tool.setuptools.packages.find]
+where = [".."]
+include = ["consumer_medical_ai*"]

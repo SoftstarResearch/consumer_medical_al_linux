@@ -1,0 +1,23 @@
+# Consumer Medical AI — RAG/AI requirements (CPU-only)
+# Install AFTER requirements-core.txt.
+# The installer handles torch-cpu first so sentence-transformers
+# never pulls CUDA wheels.
+#
+# To install manually:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch>=2.2.0
+#   pip install -r requirements-ai.txt
+
+# ── CPU-only PyTorch (must be installed first by the installer) ────────────
+# torch is NOT listed here — the installer installs it separately via the
+# pytorch CPU index before installing this file, so pip does not re-resolve
+# it with CUDA. See install-and-run.sh step 7/8.
+
+# ── Embeddings (uses the already-installed CPU torch) ─────────────────────
+sentence-transformers>=2.7.0
+
+# ── Vector store ──────────────────────────────────────────────────────────
+chromadb>=0.5.0
+
+# ── LangChain RAG orchestration ───────────────────────────────────────────
+langchain>=0.2.0
+langchain-community>=0.2.0

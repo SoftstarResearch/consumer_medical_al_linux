@@ -1,0 +1,639 @@
+{
+  "99202": {
+    "code": "99202",
+    "description": "Office visit new patient, straightforward",
+    "category": "E&M",
+    "medicare_rate": 93.08,
+    "work_rvu": 0.93
+  },
+  "99203": {
+    "code": "99203",
+    "description": "Office visit new patient, low complexity",
+    "category": "E&M",
+    "medicare_rate": 134.0,
+    "work_rvu": 1.6
+  },
+  "99204": {
+    "code": "99204",
+    "description": "Office visit new patient, moderate complexity",
+    "category": "E&M",
+    "medicare_rate": 200.52,
+    "work_rvu": 2.6
+  },
+  "99205": {
+    "code": "99205",
+    "description": "Office visit new patient, high complexity",
+    "category": "E&M",
+    "medicare_rate": 263.46,
+    "work_rvu": 3.5
+  },
+  "99211": {
+    "code": "99211",
+    "description": "Office visit established patient, minimal",
+    "category": "E&M",
+    "medicare_rate": 24.09,
+    "work_rvu": 0.18
+  },
+  "99212": {
+    "code": "99212",
+    "description": "Office visit established patient, straightforward",
+    "category": "E&M",
+    "medicare_rate": 75.32,
+    "work_rvu": 0.7
+  },
+  "99213": {
+    "code": "99213",
+    "description": "Office visit established patient, low complexity",
+    "category": "E&M",
+    "medicare_rate": 112.28,
+    "work_rvu": 1.3
+  },
+  "99214": {
+    "code": "99214",
+    "description": "Office visit established patient, moderate complexity",
+    "category": "E&M",
+    "medicare_rate": 164.56,
+    "work_rvu": 1.92
+  },
+  "99215": {
+    "code": "99215",
+    "description": "Office visit established patient, high complexity",
+    "category": "E&M",
+    "medicare_rate": 211.88,
+    "work_rvu": 2.8
+  },
+  "99221": {
+    "code": "99221",
+    "description": "Initial hospital care, low complexity",
+    "category": "Hospital",
+    "medicare_rate": 118.42,
+    "work_rvu": 1.28
+  },
+  "99222": {
+    "code": "99222",
+    "description": "Initial hospital care, moderate complexity",
+    "category": "Hospital",
+    "medicare_rate": 173.62,
+    "work_rvu": 2.14
+  },
+  "99223": {
+    "code": "99223",
+    "description": "Initial hospital care, high complexity",
+    "category": "Hospital",
+    "medicare_rate": 258.44,
+    "work_rvu": 3.06
+  },
+  "99231": {
+    "code": "99231",
+    "description": "Subsequent hospital care, low",
+    "category": "Hospital",
+    "medicare_rate": 60.72,
+    "work_rvu": 0.76
+  },
+  "99232": {
+    "code": "99232",
+    "description": "Subsequent hospital care, moderate",
+    "category": "Hospital",
+    "medicare_rate": 112.28,
+    "work_rvu": 1.39
+  },
+  "99233": {
+    "code": "99233",
+    "description": "Subsequent hospital care, high",
+    "category": "Hospital",
+    "medicare_rate": 163.82,
+    "work_rvu": 2.0
+  },
+  "99238": {
+    "code": "99238",
+    "description": "Hospital discharge day management, 30 min or less",
+    "category": "Hospital",
+    "medicare_rate": 112.28,
+    "work_rvu": 1.28
+  },
+  "99239": {
+    "code": "99239",
+    "description": "Hospital discharge day management, more than 30 min",
+    "category": "Hospital",
+    "medicare_rate": 163.82,
+    "work_rvu": 1.9
+  },
+  "99281": {
+    "code": "99281",
+    "description": "Emergency dept visit, minor",
+    "category": "ED",
+    "medicare_rate": 22.94,
+    "work_rvu": 0.35
+  },
+  "99282": {
+    "code": "99282",
+    "description": "Emergency dept visit, low complexity",
+    "category": "ED",
+    "medicare_rate": 58.17,
+    "work_rvu": 0.86
+  },
+  "99283": {
+    "code": "99283",
+    "description": "Emergency dept visit, moderate complexity",
+    "category": "ED",
+    "medicare_rate": 108.61,
+    "work_rvu": 1.42
+  },
+  "99284": {
+    "code": "99284",
+    "description": "Emergency dept visit, moderately high complexity",
+    "category": "ED",
+    "medicare_rate": 176.68,
+    "work_rvu": 2.6
+  },
+  "99285": {
+    "code": "99285",
+    "description": "Emergency dept visit, high complexity",
+    "category": "ED",
+    "medicare_rate": 258.44,
+    "work_rvu": 3.8
+  },
+  "80053": {
+    "code": "80053",
+    "description": "Comprehensive metabolic panel",
+    "category": "Lab",
+    "medicare_rate": 14.57,
+    "work_rvu": 0.0
+  },
+  "80048": {
+    "code": "80048",
+    "description": "Basic metabolic panel",
+    "category": "Lab",
+    "medicare_rate": 11.37,
+    "work_rvu": 0.0
+  },
+  "85025": {
+    "code": "85025",
+    "description": "Complete blood count (CBC) with differential",
+    "category": "Lab",
+    "medicare_rate": 11.06,
+    "work_rvu": 0.0
+  },
+  "85027": {
+    "code": "85027",
+    "description": "Complete blood count without differential",
+    "category": "Lab",
+    "medicare_rate": 8.06,
+    "work_rvu": 0.0
+  },
+  "84153": {
+    "code": "84153",
+    "description": "PSA (prostate specific antigen)",
+    "category": "Lab",
+    "medicare_rate": 27.53,
+    "work_rvu": 0.0
+  },
+  "84443": {
+    "code": "84443",
+    "description": "TSH (thyroid stimulating hormone)",
+    "category": "Lab",
+    "medicare_rate": 29.64,
+    "work_rvu": 0.0
+  },
+  "80061": {
+    "code": "80061",
+    "description": "Lipid panel",
+    "category": "Lab",
+    "medicare_rate": 20.55,
+    "work_rvu": 0.0
+  },
+  "83036": {
+    "code": "83036",
+    "description": "Hemoglobin A1c",
+    "category": "Lab",
+    "medicare_rate": 13.31,
+    "work_rvu": 0.0
+  },
+  "85610": {
+    "code": "85610",
+    "description": "Prothrombin time (PT/INR)",
+    "category": "Lab",
+    "medicare_rate": 6.17,
+    "work_rvu": 0.0
+  },
+  "86900": {
+    "code": "86900",
+    "description": "Blood type (ABO)",
+    "category": "Lab",
+    "medicare_rate": 5.04,
+    "work_rvu": 0.0
+  },
+  "87070": {
+    "code": "87070",
+    "description": "Culture, bacterial, other source",
+    "category": "Lab",
+    "medicare_rate": 12.79,
+    "work_rvu": 0.0
+  },
+  "87086": {
+    "code": "87086",
+    "description": "Urine culture, bacterial",
+    "category": "Lab",
+    "medicare_rate": 9.94,
+    "work_rvu": 0.0
+  },
+  "81001": {
+    "code": "81001",
+    "description": "Urinalysis, automated, with microscopy",
+    "category": "Lab",
+    "medicare_rate": 4.47,
+    "work_rvu": 0.0
+  },
+  "81003": {
+    "code": "81003",
+    "description": "Urinalysis, automated, without microscopy",
+    "category": "Lab",
+    "medicare_rate": 3.2,
+    "work_rvu": 0.0
+  },
+  "71045": {
+    "code": "71045",
+    "description": "Chest X-ray, 1 view",
+    "category": "Radiology",
+    "medicare_rate": 26.87,
+    "work_rvu": 0.18
+  },
+  "71046": {
+    "code": "71046",
+    "description": "Chest X-ray, 2 views",
+    "category": "Radiology",
+    "medicare_rate": 35.47,
+    "work_rvu": 0.22
+  },
+  "71048": {
+    "code": "71048",
+    "description": "Chest X-ray, 4 views",
+    "category": "Radiology",
+    "medicare_rate": 46.73,
+    "work_rvu": 0.32
+  },
+  "70450": {
+    "code": "70450",
+    "description": "CT head/brain without contrast",
+    "category": "Radiology",
+    "medicare_rate": 231.13,
+    "work_rvu": 0.87
+  },
+  "70553": {
+    "code": "70553",
+    "description": "MRI brain with and without contrast",
+    "category": "Radiology",
+    "medicare_rate": 558.94,
+    "work_rvu": 1.61
+  },
+  "73721": {
+    "code": "73721",
+    "description": "MRI knee without contrast",
+    "category": "Radiology",
+    "medicare_rate": 419.72,
+    "work_rvu": 1.34
+  },
+  "73221": {
+    "code": "73221",
+    "description": "MRI shoulder without contrast",
+    "category": "Radiology",
+    "medicare_rate": 379.83,
+    "work_rvu": 1.34
+  },
+  "74177": {
+    "code": "74177",
+    "description": "CT abdomen and pelvis with contrast",
+    "category": "Radiology",
+    "medicare_rate": 406.91,
+    "work_rvu": 0.88
+  },
+  "72148": {
+    "code": "72148",
+    "description": "MRI lumbar spine without contrast",
+    "category": "Radiology",
+    "medicare_rate": 397.75,
+    "work_rvu": 1.27
+  },
+  "76700": {
+    "code": "76700",
+    "description": "Ultrasound abdomen",
+    "category": "Radiology",
+    "medicare_rate": 196.96,
+    "work_rvu": 0.75
+  },
+  "93306": {
+    "code": "93306",
+    "description": "Echo transthoracic with Doppler",
+    "category": "Radiology",
+    "medicare_rate": 556.68,
+    "work_rvu": 2.17
+  },
+  "93000": {
+    "code": "93000",
+    "description": "Electrocardiogram with interpretation",
+    "category": "Cardiology",
+    "medicare_rate": 19.33,
+    "work_rvu": 0.17
+  },
+  "93005": {
+    "code": "93005",
+    "description": "Electrocardiogram, tracing only",
+    "category": "Cardiology",
+    "medicare_rate": 11.43,
+    "work_rvu": 0.07
+  },
+  "93010": {
+    "code": "93010",
+    "description": "Electrocardiogram, interpretation only",
+    "category": "Cardiology",
+    "medicare_rate": 8.42,
+    "work_rvu": 0.1
+  },
+  "93015": {
+    "code": "93015",
+    "description": "Cardiovascular stress test with supervision",
+    "category": "Cardiology",
+    "medicare_rate": 127.21,
+    "work_rvu": 0.75
+  },
+  "93017": {
+    "code": "93017",
+    "description": "Cardiovascular stress test, tracing only",
+    "category": "Cardiology",
+    "medicare_rate": 57.78,
+    "work_rvu": 0.53
+  },
+  "93018": {
+    "code": "93018",
+    "description": "Cardiovascular stress test, interpretation",
+    "category": "Cardiology",
+    "medicare_rate": 32.08,
+    "work_rvu": 0.33
+  },
+  "93040": {
+    "code": "93040",
+    "description": "Rhythm ECG with interpretation",
+    "category": "Cardiology",
+    "medicare_rate": 16.7,
+    "work_rvu": 0.15
+  },
+  "27447": {
+    "code": "27447",
+    "description": "Total knee arthroplasty",
+    "category": "Surgery",
+    "medicare_rate": 1425.32,
+    "work_rvu": 20.72
+  },
+  "27130": {
+    "code": "27130",
+    "description": "Total hip arthroplasty",
+    "category": "Surgery",
+    "medicare_rate": 1536.18,
+    "work_rvu": 22.08
+  },
+  "43239": {
+    "code": "43239",
+    "description": "Upper GI endoscopy with biopsy",
+    "category": "Surgery",
+    "medicare_rate": 395.83,
+    "work_rvu": 3.5
+  },
+  "45378": {
+    "code": "45378",
+    "description": "Colonoscopy, diagnostic",
+    "category": "Surgery",
+    "medicare_rate": 329.41,
+    "work_rvu": 3.69
+  },
+  "45380": {
+    "code": "45380",
+    "description": "Colonoscopy with biopsy",
+    "category": "Surgery",
+    "medicare_rate": 388.34,
+    "work_rvu": 4.21
+  },
+  "19301": {
+    "code": "19301",
+    "description": "Partial mastectomy",
+    "category": "Surgery",
+    "medicare_rate": 1012.45,
+    "work_rvu": 13.24
+  },
+  "49505": {
+    "code": "49505",
+    "description": "Inguinal hernia repair, initial",
+    "category": "Surgery",
+    "medicare_rate": 783.56,
+    "work_rvu": 10.61
+  },
+  "66984": {
+    "code": "66984",
+    "description": "Cataract surgery with IOL",
+    "category": "Surgery",
+    "medicare_rate": 618.79,
+    "work_rvu": 9.52
+  },
+  "00400": {
+    "code": "00400",
+    "description": "Anesthesia, integumentary system",
+    "category": "Anesthesia",
+    "medicare_rate": 228.69,
+    "work_rvu": 0.0
+  },
+  "00840": {
+    "code": "00840",
+    "description": "Anesthesia, intraperitoneal procedures",
+    "category": "Anesthesia",
+    "medicare_rate": 398.47,
+    "work_rvu": 0.0
+  },
+  "97110": {
+    "code": "97110",
+    "description": "Therapeutic exercises, 15 min",
+    "category": "PT",
+    "medicare_rate": 34.41,
+    "work_rvu": 0.45
+  },
+  "97140": {
+    "code": "97140",
+    "description": "Manual therapy techniques, 15 min",
+    "category": "PT",
+    "medicare_rate": 34.41,
+    "work_rvu": 0.45
+  },
+  "97010": {
+    "code": "97010",
+    "description": "Application of hot or cold packs",
+    "category": "PT",
+    "medicare_rate": 7.39,
+    "work_rvu": 0.0
+  },
+  "97012": {
+    "code": "97012",
+    "description": "Mechanical traction, 15 min",
+    "category": "PT",
+    "medicare_rate": 19.44,
+    "work_rvu": 0.0
+  },
+  "97530": {
+    "code": "97530",
+    "description": "Therapeutic activities, 15 min",
+    "category": "PT",
+    "medicare_rate": 40.63,
+    "work_rvu": 0.5
+  },
+  "90837": {
+    "code": "90837",
+    "description": "Psychotherapy, 60 min",
+    "category": "Mental Health",
+    "medicare_rate": 134.24,
+    "work_rvu": 2.1
+  },
+  "90834": {
+    "code": "90834",
+    "description": "Psychotherapy, 45 min",
+    "category": "Mental Health",
+    "medicare_rate": 101.24,
+    "work_rvu": 1.5
+  },
+  "90832": {
+    "code": "90832",
+    "description": "Psychotherapy, 30 min",
+    "category": "Mental Health",
+    "medicare_rate": 68.04,
+    "work_rvu": 1.0
+  },
+  "90853": {
+    "code": "90853",
+    "description": "Group psychotherapy",
+    "category": "Mental Health",
+    "medicare_rate": 32.26,
+    "work_rvu": 0.6
+  },
+  "90791": {
+    "code": "90791",
+    "description": "Psychiatric diagnostic evaluation",
+    "category": "Mental Health",
+    "medicare_rate": 190.06,
+    "work_rvu": 2.83
+  },
+  "99381": {
+    "code": "99381",
+    "description": "Preventive visit new patient, infant",
+    "category": "Preventive",
+    "medicare_rate": 161.61,
+    "work_rvu": 2.0
+  },
+  "99391": {
+    "code": "99391",
+    "description": "Preventive visit established patient, infant",
+    "category": "Preventive",
+    "medicare_rate": 118.0,
+    "work_rvu": 1.4
+  },
+  "99395": {
+    "code": "99395",
+    "description": "Preventive visit established, 18-39 yrs",
+    "category": "Preventive",
+    "medicare_rate": 162.35,
+    "work_rvu": 1.75
+  },
+  "99396": {
+    "code": "99396",
+    "description": "Preventive visit established, 40-64 yrs",
+    "category": "Preventive",
+    "medicare_rate": 172.56,
+    "work_rvu": 1.75
+  },
+  "G0439": {
+    "code": "G0439",
+    "description": "Annual wellness visit, subsequent",
+    "category": "Preventive",
+    "medicare_rate": 140.0,
+    "work_rvu": 1.5
+  },
+  "G0402": {
+    "code": "G0402",
+    "description": "Welcome to Medicare preventive visit",
+    "category": "Preventive",
+    "medicare_rate": 175.0,
+    "work_rvu": 2.0
+  },
+  "96365": {
+    "code": "96365",
+    "description": "IV infusion, initial up to 1 hr",
+    "category": "Infusion",
+    "medicare_rate": 116.81,
+    "work_rvu": 0.0
+  },
+  "96366": {
+    "code": "96366",
+    "description": "IV infusion, each additional hour",
+    "category": "Infusion",
+    "medicare_rate": 33.03,
+    "work_rvu": 0.0
+  },
+  "96372": {
+    "code": "96372",
+    "description": "Therapeutic injection, subcutaneous/IM",
+    "category": "Infusion",
+    "medicare_rate": 22.07,
+    "work_rvu": 0.0
+  },
+  "90471": {
+    "code": "90471",
+    "description": "Immunization admin, 1st vaccine",
+    "category": "Preventive",
+    "medicare_rate": 27.99,
+    "work_rvu": 0.0
+  },
+  "90472": {
+    "code": "90472",
+    "description": "Immunization admin, each additional",
+    "category": "Preventive",
+    "medicare_rate": 13.12,
+    "work_rvu": 0.0
+  },
+  "99050": {
+    "code": "99050",
+    "description": "Services provided in office after posted hours",
+    "category": "Misc",
+    "medicare_rate": 0.0,
+    "work_rvu": 0.0
+  },
+  "99051": {
+    "code": "99051",
+    "description": "Services provided in office during posted holiday hours",
+    "category": "Misc",
+    "medicare_rate": 0.0,
+    "work_rvu": 0.0
+  },
+  "99070": {
+    "code": "99070",
+    "description": "Supplies and materials provided by physician",
+    "category": "Misc",
+    "medicare_rate": 0.0,
+    "work_rvu": 0.0
+  },
+  "99072": {
+    "code": "99072",
+    "description": "Additional supplies for COVID-19 mitigation",
+    "category": "Misc",
+    "medicare_rate": 0.0,
+    "work_rvu": 0.0
+  },
+  "99080": {
+    "code": "99080",
+    "description": "Special reports or forms",
+    "category": "Misc",
+    "medicare_rate": 0.0,
+    "work_rvu": 0.0
+  },
+  "99100": {
+    "code": "99100",
+    "description": "Anesthesia, patient under 1 year or over 70",
+    "category": "Anesthesia",
+    "medicare_rate": 0.0,
+    "work_rvu": 0.0
+  }
+}

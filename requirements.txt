@@ -1,0 +1,13 @@
+# Consumer Medical AI — Full requirements (CPU-only)
+# The installer splits this into two phases for reliability.
+# You can also install manually:
+#   pip install -r requirements-core.txt
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch>=2.2.0
+#   pip install -r requirements-ai.txt
+#
+# NOTE: Install with the two-phase approach above to avoid pulling CUDA torch.
+#       Installing this file directly installs only core packages; for RAG also
+#       install requirements-ai.txt after pinning CPU torch separately.
+-r requirements-core.txt
+# requirements-ai.txt is intentionally excluded here — install it manually
+# AFTER pinning CPU-only torch to avoid CUDA downloads (~3 GB saved).

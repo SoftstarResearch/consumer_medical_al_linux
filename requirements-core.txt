@@ -1,0 +1,52 @@
+# Consumer Medical AI — Core requirements (CPU-only)
+# ~300 MB download. Required for the server to start and process bills.
+# No GPU, no CUDA, no torch in this file.
+
+# ── Web framework ──────────────────────────────────────────────────────────
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+aiofiles>=23.2.0
+httpx>=0.27.0
+jinja2>=3.1.0
+
+# ── Data validation ────────────────────────────────────────────────────────
+pydantic>=2.6.0
+pydantic-settings>=2.2.0
+
+# ── Database ───────────────────────────────────────────────────────────────
+sqlalchemy>=2.0.0
+alembic>=1.13.0
+
+# ── Authentication ─────────────────────────────────────────────────────────
+python-jose[cryptography]>=3.3.0
+# NOTE: passlib is NOT used — it is broken with bcrypt>=4.0 on Python 3.12.
+# We call the bcrypt library directly instead (see core/auth.py).
+bcrypt>=4.0.0
+
+# ── OCR & document processing ─────────────────────────────────────────────
+pytesseract>=0.3.10
+Pillow>=10.3.0
+pdf2image>=1.17.0
+pdfplumber>=0.11.0
+pypdf>=4.1.0
+python-docx>=1.1.0
+reportlab>=4.1.0
+weasyprint>=61.0
+
+# ── Data science (no torch dependency) ────────────────────────────────────
+scikit-learn>=1.4.0
+numpy>=1.26.0
+pandas>=2.2.0
+
+# ── Ollama client (talks to local Ollama — no torch needed) ───────────────
+ollama>=0.2.0
+requests>=2.31.0
+
+# ── Utilities ──────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0
+rich>=13.7.0
+click>=8.1.0
+tenacity>=8.2.0
+cachetools>=5.3.0
+python-dateutil>=2.9.0

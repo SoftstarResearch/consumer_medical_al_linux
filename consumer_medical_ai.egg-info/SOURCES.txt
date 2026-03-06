@@ -1,0 +1,7 @@
+README.md
+pyproject.toml
+consumer_medical_ai.egg-info/PKG-INFO
+consumer_medical_ai.egg-info/SOURCES.txt
+consumer_medical_ai.egg-info/dependency_links.txt
+consumer_medical_ai.egg-info/top_level.txt
+tests/test_core.py

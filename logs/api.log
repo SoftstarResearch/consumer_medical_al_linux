@@ -1,0 +1,91 @@
+INFO:     Will watch for changes in these directories: ['/opt/consumer_medical_ai']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [2026] using WatchFiles
+INFO:     Started server process [2033]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+[DB] Database initialised successfully.
+[AUTH] Demo accounts ready:
+       admin@consumermedicalai.local  / admin1234  (Admin)
+       editor@consumermedicalai.local / editor1234 (Editor)
+       demo@consumermedicalai.local   / demo1234   (User)
+INFO:     127.0.0.1:43692 - "GET /health HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:56846 - "GET /ui HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56854 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56846 - "GET /api/config/public HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56854 - "GET /api/config/public HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56860 - "POST /api/auth/token HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56860 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56860 - "GET /api/bills HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56860 - "GET /api/projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56860 - "GET /api/bills/7b0c4201-5eaa-415b-a1ed-d6937c2dfcc9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56860 - "GET /api/bills/800bd922-9f56-4327-9d9d-dfe17da3b965 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56860 - "GET /api/bills/69544e07-18b8-4ff6-88c1-a6f34fa9ece1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56860 - "GET /api/bills/d56f13a4-206d-4e89-aa36-ac2a85cb32fb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56860 - "GET /api/bills/c5a0bbe1-57b4-41e8-9f0a-fe9ce4861f41 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40836 - "GET /api/bills HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40848 - "GET /api/bills/d56f13a4-206d-4e89-aa36-ac2a85cb32fb/file HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40848 - "GET /api/bills/d56f13a4-206d-4e89-aa36-ac2a85cb32fb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50394 - "GET /api/bills/d56f13a4-206d-4e89-aa36-ac2a85cb32fb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50394 - "GET /api/bills/d56f13a4-206d-4e89-aa36-ac2a85cb32fb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50400 - "GET /api/bills HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50400 - "GET /api/bills/800bd922-9f56-4327-9d9d-dfe17da3b965 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50400 - "GET /api/bills/800bd922-9f56-4327-9d9d-dfe17da3b965 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41886 - "PUT /api/bills/800bd922-9f56-4327-9d9d-dfe17da3b965 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41886 - "GET /api/bills HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41886 - "GET /api/bills/7b0c4201-5eaa-415b-a1ed-d6937c2dfcc9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41886 - "GET /api/bills/800bd922-9f56-4327-9d9d-dfe17da3b965 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41886 - "GET /api/bills/69544e07-18b8-4ff6-88c1-a6f34fa9ece1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41886 - "GET /api/bills/d56f13a4-206d-4e89-aa36-ac2a85cb32fb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41886 - "GET /api/bills/c5a0bbe1-57b4-41e8-9f0a-fe9ce4861f41 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41886 - "GET /api/bills HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41886 - "GET /api/bills/800bd922-9f56-4327-9d9d-dfe17da3b965 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41894 - "GET /api/admin/users HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41894 - "GET /api/config/public HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41894 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41894 - "GET /api/admin/users HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41894 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41894 - "GET /api/bills HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46410 - "GET /api/projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46410 - "GET /api/bills?project_id=f17d3480-48d3-4ae1-aef4-28a2db8869d7 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46410 - "GET /api/projects/f17d3480-48d3-4ae1-aef4-28a2db8869d7/letters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52278 - "GET /api/bills HTTP/1.1" 200 OK
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights:  18%|█▊        | 19/103 [00:00<00:00, 175.88it/s]Loading weights:  55%|█████▌    | 57/103 [00:00<00:00, 287.75it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 363.86it/s]
+[1mBertModel LOAD REPORT[0m from: sentence-transformers/all-MiniLM-L6-v2
+Key                     | Status     |  | 
+------------------------+------------+--+-
+embeddings.position_ids | UNEXPECTED |  | 
+
+[3mNotes:
+- UNEXPECTED[3m	:can be ignored when loading from different task/architecture; not ok if you expect identical arch.[0m
+INFO:     127.0.0.1:50350 - "POST /api/auth/token HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50358 - "GET /api/projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills/7b0c4201-5eaa-415b-a1ed-d6937c2dfcc9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills/800bd922-9f56-4327-9d9d-dfe17da3b965 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills/69544e07-18b8-4ff6-88c1-a6f34fa9ece1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills/d56f13a4-206d-4e89-aa36-ac2a85cb32fb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills/c5a0bbe1-57b4-41e8-9f0a-fe9ce4861f41 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills/7b0c4201-5eaa-415b-a1ed-d6937c2dfcc9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills/800bd922-9f56-4327-9d9d-dfe17da3b965 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills/69544e07-18b8-4ff6-88c1-a6f34fa9ece1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills/d56f13a4-206d-4e89-aa36-ac2a85cb32fb HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/bills/c5a0bbe1-57b4-41e8-9f0a-fe9ce4861f41 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/admin/users HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/admin/users HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50350 - "GET /api/system/cpt-status HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for background tasks to complete. (CTRL+C to force quit)
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [2033]
+INFO:     Stopping reloader process [2026]
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
